@@ -11,7 +11,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { useI18n, type MessageKey } from '@/i18n';
 import { GAME_MODES, type GameMode } from '@/play-games/leaderboards';
 import { signedOutStatus, type PlayGamesStatus, type RankSpan, type ScoreEntry, type ScorePage } from '@/play-games/native';
-import { connectPlayGames, loadLeaderboard, openNativeLeaderboard, playGamesAvailable, playGamesStatus } from '@/play-games/service';
+import { connectPlayGames, loadLeaderboard, openNativeLeaderboard, playGamesAvailable, resumePlayGames } from '@/play-games/service';
 import { showLeaderboardInterstitial } from '@/services/ads';
 import { palette, radius, spacing } from '@/theme';
 
@@ -51,7 +51,7 @@ export function LeaderboardScreen() {
   const available = playGamesAvailable();
 
   const refresh = useCallback(() => {
-    playGamesStatus()
+    resumePlayGames()
       .then(setStatus)
       .catch(() => setStatus(signedOutStatus()));
   }, []);

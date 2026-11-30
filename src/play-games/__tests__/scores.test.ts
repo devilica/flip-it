@@ -5,7 +5,7 @@ describe('play games scores', () => {
     const memory = emptyScoreMemory();
     expect(considerScore(memory, 'flip-it', 1.5).send).toBeNull();
     expect(considerScore(memory, 'flip-it', -1).send).toBeNull();
-    expect(considerScore(memory, 'flip-it', 901).send).toBeNull();
+    expect(considerScore(memory, 'flip-it', 1_000_001).send).toBeNull();
     expect(considerScore(memory, 'flip-it', 1.5).memory).toBe(memory);
   });
 

@@ -84,5 +84,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   image: { width: 32, height: 32 },
-  pegGap: { width: 28 },
+  pegGap: { width: 36 },
 });

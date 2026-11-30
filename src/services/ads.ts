@@ -232,31 +232,39 @@ export async function showLevelInterstitial(levelNumber: number): Promise<void> 
   await levelInterstitial.showIfLoaded();
 }
 
-const LEADERBOARD_OPENS_KEY = 'leaderboard-opens';
-let leaderboardOpens: Promise<void> = Promise.resolve();
-
-async function recordLeaderboardOpen(): Promise<void> {
-  if (!ads) return;
-  try {
-    const raw = await storage.getItem(LEADERBOARD_OPENS_KEY);
-    const parsed = Number(raw);
-    const count = Number.isInteger(parsed) && parsed > 0 ? parsed : 0;
-    const next = count + 1;
-    await storage.setItem(LEADERBOARD_OPENS_KEY, String(next));
-    if (next % INTERSTITIAL_EVERY !== 0) return;
-    await rewardedAds.prepare();
-    await levelInterstitial.showIfLoaded();
-  } catch {
-    return;
-  }
+/** Counts one event and shows an interstitial on every fifth. Calls are queued so two taps cannot skip a count. */
+function everyFifth(storageKey: string): () => Promise<void> {
+  let queue: Promise<void> = Promise.resolve();
+  const record = async () => {
+    if (!ads) return;
+    try {
+      const raw = await storage.getItem(storageKey);
+      const parsed = Number(raw);
+      const count = Number.isInteger(parsed) && parsed > 0 ? parsed : 0;
+      const next = count + 1;
+      await storage.setItem(storageKey, String(next));
+      if (next % INTERSTITIAL_EVERY !== 0) return;
+      await rewardedAds.prepare();
+      await levelInterstitial.showIfLoaded();
+    } catch {
+      return;
+    }
+  };
+  return () => {
+    const run = queue.then(record, record);
+    queue = run.then(
+      () => undefined,
+      () => undefined,
+    );
+    return run;
+  };
 }
 
 /** Counts one visit to the leaderboards and shows an interstitial on every fifth visit. */
-export function showLeaderboardInterstitial(): Promise<void> {
-  const run = leaderboardOpens.then(recordLeaderboardOpen, recordLeaderboardOpen);
-  leaderboardOpens = run.then(
-    () => undefined,
-    () => undefined,
-  );
-  return run;
-}
+export const showLeaderboardInterstitial = everyFifth('leaderboard-opens');
+
+/** One counter for a finished daily in any of the three games. */
+export const showDailyInterstitial = everyFifth('daily-completions');
+
+/** One counter for a finished Flip Code game, won or lost. Daily uses the daily counter instead. */
+export const showFlipCodeInterstitial = everyFifth('flip-code-plays');

@@ -29,6 +29,6 @@ export function FeedbackIndicators({ pegs }: FeedbackIndicatorsProps) {
 }
 
 const styles = StyleSheet.create({
-  grid: { width: 28, flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
-  dot: { width: 12, height: 12, borderRadius: 6, borderWidth: 1.5 },
+  grid: { width: 36, flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
+  dot: { width: 16, height: 16, borderRadius: 8, borderWidth: 1.5 },
 });

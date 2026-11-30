@@ -1,6 +1,6 @@
 import { canSaveDailyStreak, flipCodeDateKey, getDailyCode, nextDailyStreak, shiftDateKey } from '../daily';
 import { canSubmit, hintSlot, isLosingBoard, isWinningScore, scoreGuess } from '../feedback';
-import { ATTEMPT_LIMIT, createCode, starsForAttempts } from '../generate';
+import { ATTEMPT_LIMIT, PLAY_ATTEMPTS, createCode, starsForAttempts } from '../generate';
 import type { MascotId } from '../types';
 
 const code = (...ids: number[]) => ids as MascotId[];
@@ -64,6 +64,7 @@ describe('FLIP CODE feedback', () => {
 
   it('uses shorter limits for harder games and the same code for a seed', () => {
     expect(ATTEMPT_LIMIT).toEqual({ easy: 10, medium: 8, hard: 7 });
+    expect(PLAY_ATTEMPTS).toBe(7);
     expect(createCode(42, 'easy')).toEqual(createCode(42, 'easy'));
     expect(createCode(42, 'hard')).toHaveLength(4);
     expect(starsForAttempts(4)).toBe(3);

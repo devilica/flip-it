@@ -11,17 +11,12 @@ import { LeaderboardButton } from '@/components/ui/LeaderboardButton';
 import { Screen } from '@/components/ui/Screen';
 import { canSaveDailyStreak, flipCodeDateKey } from '@/flip-code/daily';
 import { CODE_MASCOTS } from '@/flip-code/mascots';
-import type { Difficulty } from '@/flip-code/types';
+import { PLAY_ATTEMPTS } from '@/flip-code/generate';
 import { useTheme } from '@/hooks/useTheme';
-import { useI18n, type MessageKey } from '@/i18n';
+import { useI18n } from '@/i18n';
 import { rewardedAds } from '@/services/ads';
 import { useFlipCodeStore } from '@/store/flipCodeStore';
 import { radius, spacing } from '@/theme';
-
-const LEVELS: { id: Difficulty; label: MessageKey; attempts: number }[] = [
-  { id: 'medium', label: 'medium', attempts: 8 },
-  { id: 'hard', label: 'hard', attempts: 7 },
-];
 
 export function FlipCodeHomeScreen() {
   const router = useRouter();
@@ -46,10 +41,6 @@ export function FlipCodeHomeScreen() {
   const average = won === 0 ? '—' : (attemptsTotal / won).toFixed(1);
   const compact = height < 720;
   const mascotSize = Math.min(compact ? 84 : 104, Math.floor((width - spacing.lg * 2 - spacing.lg) / 2));
-
-  const play = (difficulty: Difficulty) => {
-    router.push({ pathname: '/flip-code/play', params: { difficulty } });
-  };
 
   const keepStreak = async () => {
     setStreakAdError(false);
@@ -120,17 +111,13 @@ export function FlipCodeHomeScreen() {
           <AppText size={14} tone="muted" align="center">
             {t('greenMeans')}
           </AppText>
-          <GameButton label={t('easy')} caption={t('attempts', { n: 10 })} icon="play" size="lg" onPress={() => play('easy')} />
-          {LEVELS.map((level) => (
-            <GameButton
-              key={level.id}
-              label={t(level.label)}
-              caption={t('attempts', { n: level.attempts })}
-              icon="play"
-              variant="secondary"
-              onPress={() => play(level.id)}
-            />
-          ))}
+          <GameButton
+            label={t('play')}
+            caption={t('attempts', { n: PLAY_ATTEMPTS })}
+            icon="play"
+            size="lg"
+            onPress={() => router.push('/flip-code/play')}
+          />
           {offerStreak ? (
             <View style={styles.streakOffer}>
               <AppText size={14} tone="muted" align="center">

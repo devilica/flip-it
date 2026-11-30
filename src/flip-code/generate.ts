@@ -8,6 +8,16 @@ export const ATTEMPT_LIMIT: Record<Difficulty, number> = {
   hard: 7,
 };
 
+/** A normal game always has seven tries. The pattern is chosen separately. */
+export const PLAY_ATTEMPTS = 7;
+
+const PATTERNS: Difficulty[] = ['easy', 'medium', 'hard'];
+
+/** One of the three code shapes, so a game is not always four different mascots. */
+export function randomPattern(): Difficulty {
+  return PATTERNS[Math.floor(Math.random() * PATTERNS.length)];
+}
+
 const MASCOTS: MascotId[] = [0, 1, 2, 3];
 
 /** 3 stars within 4 attempts, 2 within 6, otherwise 1. */

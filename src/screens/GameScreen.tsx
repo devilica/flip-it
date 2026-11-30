@@ -27,7 +27,7 @@ import { useSquareLayout } from '@/hooks/useSquareLayout';
 import { useTheme } from '@/hooks/useTheme';
 import { useI18n } from '@/i18n';
 import { submitScore } from '@/play-games/service';
-import { showLevelInterstitial } from '@/services/ads';
+import { showDailyInterstitial, showLevelInterstitial } from '@/services/ads';
 import { feedback } from '@/services/feedback';
 import {
   BONUS_MOVES,
@@ -38,7 +38,7 @@ import {
   useGameStore,
   type GameMode,
 } from '@/store/gameStore';
-import { totalStars } from '@/store/progressModel';
+import { leaderboardStars } from '@/store/progressModel';
 import { useProgressStore } from '@/store/progressStore';
 import { spacing } from '@/theme';
 
@@ -143,10 +143,8 @@ export function GameScreen({ mode, levelNumber = 1, resume = false }: GameScreen
       feedback('win', 'success');
       const { history: played, earnedStars: stars } = useGameStore.getState();
       if (mode === 'daily') progress.recordDailyWin(dateKey, played.length, stars);
-      else {
-        progress.recordLevelWin(level.number, played.length, stars);
-        submitScore('flip-it', totalStars(useProgressStore.getState())).catch(() => {});
-      }
+      else progress.recordLevelWin(level.number, played.length, stars);
+      submitScore('flip-it', leaderboardStars(useProgressStore.getState())).catch(() => {});
     } else if (status === 'failed') {
       feedback('fail', 'warning');
       shake.value = withSequence(
@@ -227,9 +225,10 @@ export function GameScreen({ mode, levelNumber = 1, resume = false }: GameScreen
 
   const onContinue = useCallback(async () => {
     if (!level || continuing) return;
-    if (mode === 'level' && level.number % 5 === 0) {
+    if (mode === 'daily' || level.number % 5 === 0) {
       setContinuing(true);
-      await showLevelInterstitial(level.number);
+      if (mode === 'daily') await showDailyInterstitial();
+      else await showLevelInterstitial(level.number);
     }
     if (mode === 'daily' || level.number >= TOTAL_LEVELS) {
       goHome();

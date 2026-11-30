@@ -2,6 +2,7 @@ import {
   applyLevelWin,
   createDefaultProgress,
   CURRENT_SAVE_VERSION,
+  leaderboardStars,
   migrateProgress,
   openClearedEnding,
   totalStars,
@@ -17,6 +18,15 @@ describe('progress model', () => {
     expect(progress.stars['1']).toBe(3);
     expect(progress.bestMoves['1']).toBe(4);
     expect(totalStars(progress)).toBe(3);
+  });
+
+  it('adds daily stars to the leaderboard total', () => {
+    const progress = {
+      ...createDefaultProgress(),
+      stars: { '1': 2 },
+      daily: { '20261130': { stars: 3, moves: 4 } },
+    };
+    expect(leaderboardStars(progress)).toBe(5);
   });
 
   it('does not lower the unlocked level when replaying', () => {

@@ -6,6 +6,9 @@ import { storage } from '@/services/storage';
 import { SUDOKU_LEVEL_COUNT } from '@/sudoku/levels';
 import type { SudokuSession } from '@/sudoku/types';
 import { openClearedEnding } from './progressModel';
+import { applyDailyClear, sudokuLeaderboardScore } from './sudokuScore';
+
+export { sudokuLeaderboardScore };
 
 interface SudokuData {
   unlockedLevel: number;
@@ -15,13 +18,17 @@ interface SudokuData {
   session: SudokuSession | null;
   /** YYYYMMDD of the daily puzzle that has been cleared. */
   dailyCleared: string | null;
+  /** Stars from daily clears. A repeated day adds only the improvement. */
+  dailyStars: number;
+  /** Best stars recorded for dailyCleared. */
+  dailyBest: number | null;
 }
 
 interface SudokuActions {
   saveSession: (session: SudokuSession) => void;
   clearSession: () => void;
   recordWin: (levelNumber: number, stars: number, lightbulbsUsed: number) => void;
-  clearDaily: (dateKey: string) => void;
+  clearDaily: (dateKey: string, stars: number) => void;
   /** Wipes levels, stars, the daily clear, and any unfinished puzzle. */
   resetProgress: () => void;
 }
@@ -32,6 +39,8 @@ const empty = (): SudokuData => ({
   bestTools: {},
   session: null,
   dailyCleared: null,
+  dailyStars: 0,
+  dailyBest: null,
 });
 
 export const useSudokuStore = create<SudokuData & SudokuActions>()(
@@ -57,19 +66,21 @@ export const useSudokuStore = create<SudokuData & SudokuActions>()(
         });
       },
 
-      clearDaily: (dateKey) => set({ dailyCleared: dateKey, session: null }),
+      clearDaily: (dateKey, stars) => set({ ...applyDailyClear(get(), dateKey, stars), session: null }),
 
       resetProgress: () => set(empty()),
     }),
     {
       name: 'flip-sudoku-save',
       storage: createJSONStorage(() => storage),
-      partialize: ({ unlockedLevel, stars, bestTools, session, dailyCleared }) => ({
+      partialize: ({ unlockedLevel, stars, bestTools, session, dailyCleared, dailyStars, dailyBest }) => ({
         unlockedLevel,
         stars,
         bestTools,
         session,
         dailyCleared,
+        dailyStars,
+        dailyBest,
       }),
       merge: (persisted, current) => {
         const saved = { ...empty(), ...(persisted as Partial<SudokuData>) };

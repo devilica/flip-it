@@ -138,6 +138,12 @@ export function totalStars(progress: Pick<ProgressData, 'stars'>): number {
   return Object.values(progress.stars).reduce((sum, value) => sum + value, 0);
 }
 
+/** Level stars plus every saved daily result. A better replay of the same day is already in `daily`. */
+export function leaderboardStars(progress: Pick<ProgressData, 'stars' | 'daily'>): number {
+  const daily = Object.values(progress.daily).reduce((sum, day) => sum + day.stars, 0);
+  return totalStars(progress) + daily;
+}
+
 export function completedCount(progress: Pick<ProgressData, 'stars'>): number {
   return Object.keys(progress.stars).length;
 }

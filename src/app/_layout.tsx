@@ -17,7 +17,6 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { prefetchLevels } from '@/game/levels';
-import { connectPlayGames } from '@/play-games/service';
 import { useSettingsSync } from '@/hooks/useSettingsSync';
 import { prepareRewardedAds } from '@/services/ads';
 import { useTheme } from '@/hooks/useTheme';
@@ -57,11 +56,10 @@ export default function RootLayout() {
     if (ready) SplashScreen.hideAsync().catch(() => {});
   }, [ready]);
 
-  // Consent, SDK init, and the first rewarded preload happen before a level can fail.
+  // Ads only. Play Games stays quiet until the player opens the leaderboard.
   useEffect(() => {
     if (!ready) return;
     prepareRewardedAds().catch(() => {});
-    connectPlayGames().catch(() => {});
   }, [ready]);
 
   // Warm the level cache in the background so high levels open instantly.

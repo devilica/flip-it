@@ -1,0 +1,17 @@
+---
+description: Expo must show the same size and space as the Play Store build
+alwaysApply: true
+---
+
+# Expo matches Play
+
+Anything the player sees in the published app must occupy the same space in Expo. Check Expo before treating a layout, ad, or overlay as done.
+
+`__DEV__` and Expo Go may use a test ad unit id. They must not change the requested size or the reserved slot. A small test banner in Expo and a large one on Play is a bug.
+
+```tsx
+// Same BannerAdSize and the same 50dp slot in dev and release.
+size={BannerAdSize.BANNER}
+```
+
+If a native module is missing in Expo Go, say so. Sizes this code controls stay identical anyway.

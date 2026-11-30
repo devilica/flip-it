@@ -17,7 +17,7 @@ import { Screen } from '@/components/ui/Screen';
 import { useSquareLayout } from '@/hooks/useSquareLayout';
 import { useI18n } from '@/i18n';
 import { submitScore } from '@/play-games/service';
-import { rewardedAds, showLevelInterstitial } from '@/services/ads';
+import { rewardedAds, showDailyInterstitial, showLevelInterstitial } from '@/services/ads';
 import { feedback } from '@/services/feedback';
 import { getDailySudoku, sudokuDateKey } from '@/sudoku/daily';
 import { differentOrientation, orientLevel } from '@/sudoku/orient';
@@ -25,7 +25,7 @@ import { SUDOKU_LEVEL_COUNT, getSudokuLevel } from '@/sudoku/levels';
 import { emptyMarks, isGiven, mascotCells, matchesSolution, starsForLightbulbs } from '@/sudoku/rules';
 import { uniqueSolution } from '@/sudoku/solver';
 import type { SudokuLevel, SudokuSession } from '@/sudoku/types';
-import { useSudokuStore } from '@/store/sudokuStore';
+import { useSudokuStore, sudokuLeaderboardScore } from '@/store/sudokuStore';
 import { spacing } from '@/theme';
 
 interface SudokuScreenProps {
@@ -99,12 +99,10 @@ export function SudokuScreen({ levelNumber, daily = false }: SudokuScreenProps) 
     if (!won || recorded.current) return;
     recorded.current = true;
     feedback('win', 'success');
-    if (daily) clearDaily(sudokuDateKey(new Date()));
-    else {
-      recordWin(level.id, stars, session.lightbulbsUsed);
-      const total = Object.values(useSudokuStore.getState().stars).reduce((sum, value) => sum + value, 0);
-      submitScore('flip-sudoku', total).catch(() => {});
-    }
+    if (daily) clearDaily(sudokuDateKey(new Date()), stars);
+    else recordWin(level.id, stars, session.lightbulbsUsed);
+    const total = sudokuLeaderboardScore(useSudokuStore.getState());
+    submitScore('flip-sudoku', total).catch(() => {});
   }, [clearDaily, daily, level.id, recordWin, session.lightbulbsUsed, stars, won]);
 
   // Android back: close a help or hint modal, otherwise pause, then resume.
@@ -192,7 +190,8 @@ export function SudokuScreen({ levelNumber, daily = false }: SudokuScreenProps) 
   const next = async () => {
     if (leaving.current) return;
     leaving.current = true;
-    if (!daily) await showLevelInterstitial(level.id);
+    if (daily) await showDailyInterstitial();
+    else await showLevelInterstitial(level.id);
     if (daily || level.id >= SUDOKU_LEVEL_COUNT) {
       router.dismissTo('/sudoku');
       return;

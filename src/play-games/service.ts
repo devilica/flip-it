@@ -44,21 +44,28 @@ async function flush(memory: ScoreMemory): Promise<ScoreMemory> {
   return next;
 }
 
+async function authenticatedSession(prompt: boolean): Promise<PlayGamesStatus> {
+  if (!playGamesNative) return signedOutStatus();
+  let status = signedOutStatus();
+  try {
+    status = prompt ? await playGamesNative.signIn() : await playGamesNative.getStatus();
+  } catch {
+    return signedOutStatus();
+  }
+  if (!status.authenticated) return status;
+  const memory = await flush(await loadMemory());
+  await saveMemory(memory);
+  return status;
+}
+
 /** Signs in without blocking the game, then sends any score that did not go through. */
 export function connectPlayGames(): Promise<PlayGamesStatus> {
-  return enqueue(async () => {
-    if (!playGamesNative) return signedOutStatus();
-    let status = signedOutStatus();
-    try {
-      status = await playGamesNative.signIn();
-    } catch {
-      status = signedOutStatus();
-    }
-    if (!status.authenticated) return status;
-    const memory = await flush(await loadMemory());
-    await saveMemory(memory);
-    return status;
-  });
+  return enqueue(() => authenticatedSession(true));
+}
+
+/** Continues an existing session and sends saved scores. Does not open the account prompt. */
+export function resumePlayGames(): Promise<PlayGamesStatus> {
+  return enqueue(() => authenticatedSession(false));
 }
 
 export function playGamesStatus(): Promise<PlayGamesStatus> {

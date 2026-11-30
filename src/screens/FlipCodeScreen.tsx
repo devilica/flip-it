@@ -15,21 +15,25 @@ import { Screen } from '@/components/ui/Screen';
 import { StarRow } from '@/components/ui/StarRow';
 import { dateFromKey, flipCodeDateKey, getDailyCode } from '@/flip-code/daily';
 import { canSubmit, hintSlot, isLosingBoard, isWinningScore, scoreGuess } from '@/flip-code/feedback';
-import { ATTEMPT_LIMIT, createCode, starsForAttempts } from '@/flip-code/generate';
+import { ATTEMPT_LIMIT, PLAY_ATTEMPTS, createCode, randomPattern, starsForAttempts } from '@/flip-code/generate';
 import type { Difficulty, FlipCodeSession, MascotId } from '@/flip-code/types';
-import { useI18n, type MessageKey } from '@/i18n';
+import { useI18n } from '@/i18n';
 import { submitScore } from '@/play-games/service';
-import { rewardedAds, showLevelInterstitial } from '@/services/ads';
+import { rewardedAds, showDailyInterstitial, showFlipCodeInterstitial } from '@/services/ads';
 import { feedback } from '@/services/feedback';
 import { useFlipCodeStore } from '@/store/flipCodeStore';
 import { spacing } from '@/theme';
 
 interface FlipCodeScreenProps {
-  difficulty: Difficulty;
   daily?: boolean;
 }
 
-function freshSession(difficulty: Difficulty, daily: boolean, dateKey: string | null, seed: number): FlipCodeSession {
+function attemptBase(session: Pick<FlipCodeSession, 'daily' | 'difficulty'>): number {
+  return session.daily ? ATTEMPT_LIMIT[session.difficulty] : PLAY_ATTEMPTS;
+}
+
+function freshSession(daily: boolean, dateKey: string | null, seed: number): FlipCodeSession {
+  const difficulty: Difficulty = daily ? 'medium' : randomPattern();
   return {
     difficulty,
     daily,
@@ -46,12 +50,12 @@ function withHints(session: FlipCodeSession): FlipCodeSession {
   return { ...session, hintsLeft: typeof session.hintsLeft === 'number' ? session.hintsLeft : 1 };
 }
 
-function canResume(saved: FlipCodeSession, daily: boolean, difficulty: Difficulty, today: string): boolean {
-  if (saved.daily !== daily || saved.difficulty !== difficulty) return false;
+function canResume(saved: FlipCodeSession, daily: boolean, today: string): boolean {
+  if (saved.daily !== daily) return false;
   if (daily && saved.dateKey !== today) return false;
   const last = saved.guesses[saved.guesses.length - 1];
   if (last && isWinningScore(scoreGuess(saved.secret, last))) return false;
-  const base = ATTEMPT_LIMIT[saved.difficulty];
+  const base = attemptBase(saved);
   const limit = base + (saved.extraAttempt ? 1 : 0);
   const offering = saved.guesses.length === base && !saved.extraAttempt && !saved.extraDeclined;
   return offering || saved.guesses.length < limit;
@@ -59,7 +63,7 @@ function canResume(saved: FlipCodeSession, daily: boolean, difficulty: Difficult
 
 const EMPTY_SLOTS: (MascotId | null)[] = [null, null, null, null];
 
-export function FlipCodeScreen({ difficulty, daily = false }: FlipCodeScreenProps) {
+export function FlipCodeScreen({ daily = false }: FlipCodeScreenProps) {
   const router = useRouter();
   const { t } = useI18n();
   const { height } = useWindowDimensions();
@@ -68,8 +72,8 @@ export function FlipCodeScreen({ difficulty, daily = false }: FlipCodeScreenProp
   const today = useMemo(() => flipCodeDateKey(new Date()), []);
   const [session, setSession] = useState<FlipCodeSession>(() => {
     const saved = useFlipCodeStore.getState().session;
-    const savedOk = saved !== null && canResume(saved, daily, difficulty, today);
-    return savedOk && saved ? withHints(saved) : freshSession(difficulty, daily, daily ? today : null, Date.now());
+    const savedOk = saved !== null && canResume(saved, daily, today);
+    return savedOk && saved ? withHints(saved) : freshSession(daily, daily ? today : null, Date.now());
   });
   const [selected, setSelected] = useState<number | null>(0);
   const [review, setReview] = useState(false);
@@ -78,12 +82,13 @@ export function FlipCodeScreen({ difficulty, daily = false }: FlipCodeScreenProp
   const [attemptAdError, setAttemptAdError] = useState(false);
   const [loadingAttemptAd, setLoadingAttemptAd] = useState(false);
   const recorded = useRef(false);
+  const resultAdShown = useRef(false);
   const listRef = useRef<ScrollView>(null);
   const listHeight = useRef(0);
   const rowFrames = useRef<{ y: number; height: number }[]>([]);
   const pendingRow = useRef<number | null>(null);
 
-  const baseLimit = ATTEMPT_LIMIT[session.difficulty];
+  const baseLimit = attemptBase(session);
   const limit = baseLimit + (session.extraAttempt ? 1 : 0);
   const last = session.guesses[session.guesses.length - 1];
   const won = last ? isWinningScore(scoreGuess(session.secret, last)) : false;
@@ -97,6 +102,13 @@ export function FlipCodeScreen({ difficulty, daily = false }: FlipCodeScreenProp
     saveSession(session);
   }, [finished, saveSession, session]);
 
+  const showResultAd = async () => {
+    if (resultAdShown.current) return;
+    resultAdShown.current = true;
+    if (session.daily) await showDailyInterstitial();
+    else await showFlipCodeInterstitial();
+  };
+
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
       if (offerExtra) return true;
@@ -104,12 +116,16 @@ export function FlipCodeScreen({ difficulty, daily = false }: FlipCodeScreenProp
         setHintOffer(false);
         return true;
       }
-      if (!rulesOpen) return false;
-      setRulesOpen(false);
+      if (rulesOpen) {
+        setRulesOpen(false);
+        return true;
+      }
+      if (!finished) return false;
+      void showResultAd().then(() => router.back());
       return true;
     });
     return () => subscription.remove();
-  }, [hintOffer, offerExtra, rulesOpen]);
+  }, [finished, hintOffer, offerExtra, router, rulesOpen, session.daily]);
 
   useEffect(() => {
     if (!finished || recorded.current) return;
@@ -173,14 +189,15 @@ export function FlipCodeScreen({ difficulty, daily = false }: FlipCodeScreenProp
   const again = async () => {
     if (leaving.current) return;
     leaving.current = true;
-    if (won && !session.daily) await showLevelInterstitial(useFlipCodeStore.getState().won);
+    await showResultAd();
     leaving.current = false;
+    resultAdShown.current = false;
     recorded.current = false;
     setReview(false);
     setHintOffer(false);
     setSelected(0);
     const dateKey = daily ? today : null;
-    setSession(freshSession(session.difficulty, daily, dateKey, daily ? Number(today) : Date.now()));
+    setSession(freshSession(daily, dateKey, daily ? Number(today) : Date.now()));
   };
 
   const focusRow = finished ? session.guesses.length - 1 : session.guesses.length;
@@ -220,7 +237,7 @@ export function FlipCodeScreen({ difficulty, daily = false }: FlipCodeScreenProp
     setSession((current) => ({ ...current, extraAttempt: true }));
   };
 
-  const title = daily ? t('daily') : t(session.difficulty as MessageKey);
+  const title = daily ? t('daily') : t('codeName');
   const left = limit - session.guesses.length;
 
   return (
@@ -299,14 +316,34 @@ export function FlipCodeScreen({ difficulty, daily = false }: FlipCodeScreenProp
                 onPress={() => setReview(true)}
                 style={styles.half}
               />
-              <GameButton label={t('home')} icon="home" variant="secondary" size="sm" onPress={() => router.dismissTo('/flip-code')} style={styles.half} />
+              <GameButton
+                label={t('home')}
+                icon="home"
+                variant="secondary"
+                size="sm"
+                onPress={() => {
+                  void showResultAd().then(() => router.dismissTo('/flip-code'));
+                }}
+                style={styles.half}
+              />
             </View>
           </OverlayPanel>
         ) : undefined
       }
     >
       <View style={styles.header}>
-        <IconButton icon="chevron-back" accessibilityLabel={t('flipCodeHome')} onPress={() => router.back()} size={44} />
+        <IconButton
+          icon="chevron-back"
+          accessibilityLabel={t('flipCodeHome')}
+          onPress={() => {
+            if (!finished) {
+              router.back();
+              return;
+            }
+            void showResultAd().then(() => router.back());
+          }}
+          size={44}
+        />
         <View style={styles.title}>
           <AppText size={22} weight="bold" align="center">
             {title}
@@ -368,7 +405,7 @@ export function FlipCodeScreen({ difficulty, daily = false }: FlipCodeScreenProp
       {finished ? (
         <GameButton label={won ? t('playAgain') : t('retry')} icon="refresh" onPress={again} />
       ) : (
-        <GameButton label={t('submit')} icon="checkmark" disabled={!canSubmit(session.draft)} onPress={submit} />
+        <GameButton label={t('submit')} disabled={!canSubmit(session.draft)} onPress={submit} />
       )}
     </Screen>
   );
