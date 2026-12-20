@@ -21,6 +21,7 @@ import { levelConfig } from '@/game/generator';
 import { TOTAL_LEVELS } from '@/game/levels';
 import { useTheme } from '@/hooks/useTheme';
 import { useI18n } from '@/i18n';
+import { openOnce } from '@/navigation/openOnce';
 import { feedback } from '@/services/feedback';
 import { completedCount, totalStars } from '@/store/progressModel';
 import { useProgressStore } from '@/store/progressStore';
@@ -161,7 +162,7 @@ export function LevelSelectScreen() {
   const onPress = useCallback(
     (level: number) => {
       feedback('button', 'selection');
-      router.push(`/play/${level}`);
+      openOnce(() => router.push(`/play/${level}`));
     },
     [router],
   );

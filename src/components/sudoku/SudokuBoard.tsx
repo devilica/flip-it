@@ -37,8 +37,9 @@ interface SudokuBoardProps {
 
 export function SudokuBoard(props: SudokuBoardProps) {
   const { level, size } = props;
-  const gap = 4;
-  const cell = Math.floor((size - gap * (level.size + 1)) / level.size);
+  const gap = level.size >= 8 ? 2 : 4;
+  const rawCell = (size - gap * (level.size + 1)) / level.size;
+  const cell = level.size >= 8 ? rawCell : Math.floor(rawCell);
 
   return (
     <View style={[styles.board, { width: size, height: size, padding: gap, gap }]}>

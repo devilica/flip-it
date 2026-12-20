@@ -10,7 +10,7 @@
     "backgroundColor": "#101426",
     "android": {
       "package": "com.flipit.puzzle",
-      "versionCode": 7,
+      "versionCode": 8,
       "predictiveBackGestureEnabled": false,
       "adaptiveIcon": {
         "foregroundImage": "./src/assets/images/adaptive-icon.png",

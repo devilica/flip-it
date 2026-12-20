@@ -27,7 +27,7 @@ import { useSquareLayout } from '@/hooks/useSquareLayout';
 import { useTheme } from '@/hooks/useTheme';
 import { useI18n } from '@/i18n';
 import { submitScore } from '@/play-games/service';
-import { showDailyInterstitial, showLevelInterstitial } from '@/services/ads';
+import { levelShowsInterstitial, showDailyInterstitial, showLevelInterstitial } from '@/services/ads';
 import { feedback } from '@/services/feedback';
 import {
   BONUS_MOVES,
@@ -225,10 +225,10 @@ export function GameScreen({ mode, levelNumber = 1, resume = false }: GameScreen
 
   const onContinue = useCallback(async () => {
     if (!level || continuing) return;
-    if (mode === 'daily' || level.number % 5 === 0) {
+    if (mode === 'daily' || levelShowsInterstitial('flip-it', level.number)) {
       setContinuing(true);
       if (mode === 'daily') await showDailyInterstitial();
-      else await showLevelInterstitial(level.number);
+      else await showLevelInterstitial('flip-it', level.number);
     }
     if (mode === 'daily' || level.number >= TOTAL_LEVELS) {
       goHome();

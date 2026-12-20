@@ -191,7 +191,7 @@ export function SudokuScreen({ levelNumber, daily = false }: SudokuScreenProps) 
     if (leaving.current) return;
     leaving.current = true;
     if (daily) await showDailyInterstitial();
-    else await showLevelInterstitial(level.id);
+    else await showLevelInterstitial('flip-sudoku', level.id);
     if (daily || level.id >= SUDOKU_LEVEL_COUNT) {
       router.dismissTo('/sudoku');
       return;
@@ -265,7 +265,7 @@ export function SudokuScreen({ levelNumber, daily = false }: SudokuScreenProps) 
         })}
       </View>
 
-      <View style={styles.boardArea} onLayout={onLayout}>
+      <View style={[styles.boardArea, board.size >= 8 ? styles.boardAreaWide : null]} onLayout={onLayout}>
         {size > 0 ? (
           <SudokuBoard
             level={board}
@@ -392,6 +392,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
   },
   boardArea: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  boardAreaWide: { marginHorizontal: -(spacing.lg - spacing.xs) },
   tools: { flexDirection: 'row', justifyContent: 'space-evenly' },
   full: { alignSelf: 'stretch' },
   row: { flexDirection: 'row', gap: spacing.md, alignSelf: 'stretch' },

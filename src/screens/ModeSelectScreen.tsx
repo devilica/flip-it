@@ -10,6 +10,7 @@ import { Screen } from '@/components/ui/Screen';
 import { CODE_MASCOTS } from '@/flip-code/mascots';
 import { useTheme } from '@/hooks/useTheme';
 import { useI18n } from '@/i18n';
+import { openOnce } from '@/navigation/openOnce';
 import { radius, spacing } from '@/theme';
 
 export function ModeSelectScreen() {
@@ -25,14 +26,14 @@ export function ModeSelectScreen() {
         </AppText>
         <View style={styles.actions}>
           <LeaderboardButton size={44} />
-          <IconButton icon="settings-sharp" accessibilityLabel={t('settings')} onPress={() => router.push('/settings')} size={44} soft />
+          <IconButton icon="settings-sharp" accessibilityLabel={t('settings')} onPress={() => openOnce(() => router.push('/settings'))} size={44} soft />
         </View>
       </View>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.cards} showsVerticalScrollIndicator={false}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="FLIP IT!"
-          onPress={() => router.push('/flip')}
+          onPress={() => openOnce(() => router.push('/flip'))}
           style={[styles.card, { backgroundColor: theme.surfaceStrong }]}
         >
           <LogoMark boardSize={64} titleSize={26} />
@@ -43,7 +44,7 @@ export function ModeSelectScreen() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="FLIP SUDOKU"
-          onPress={() => router.push('/sudoku')}
+          onPress={() => openOnce(() => router.push('/sudoku'))}
           style={[styles.card, { backgroundColor: theme.surfaceStrong }]}
         >
           <FlipMascot state="idle" size={58} />
@@ -57,7 +58,7 @@ export function ModeSelectScreen() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="FLIP CODE"
-          onPress={() => router.push('/flip-code')}
+          onPress={() => openOnce(() => router.push('/flip-code'))}
           style={[styles.card, { backgroundColor: theme.surfaceStrong }]}
         >
           <View style={styles.codeRow}>

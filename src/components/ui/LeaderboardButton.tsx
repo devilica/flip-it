@@ -6,6 +6,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withSequence, w
 
 import { useTheme } from '@/hooks/useTheme';
 import { useI18n } from '@/i18n';
+import { openOnce } from '@/navigation/openOnce';
 import type { GameMode } from '@/play-games/leaderboards';
 import { feedback } from '@/services/feedback';
 import { palette, spacing } from '@/theme';
@@ -52,7 +53,7 @@ export function LeaderboardButton({ mode, pulse = false, size = 44 }: Leaderboar
         hitSlop={6}
         onPress={() => {
           feedback('button', 'selection');
-          router.push(mode ? { pathname: '/leaderboards', params: { mode } } : '/leaderboards');
+          openOnce(() => router.push(mode ? { pathname: '/leaderboards', params: { mode } } : '/leaderboards'));
         }}
         style={[
           styles.button,

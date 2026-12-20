@@ -13,6 +13,7 @@ import { LeaderboardButton } from '@/components/ui/LeaderboardButton';
 import { Screen } from '@/components/ui/Screen';
 import { useTheme } from '@/hooks/useTheme';
 import { useI18n } from '@/i18n';
+import { openOnce } from '@/navigation/openOnce';
 import { sudokuDateKey } from '@/sudoku/daily';
 import { SUDOKU_LEVEL_COUNT } from '@/sudoku/levels';
 import { useSudokuStore } from '@/store/sudokuStore';
@@ -41,7 +42,7 @@ export function SudokuHomeScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('levels')}
-              onPress={() => router.push('/sudoku/levels')}
+              onPress={() => openOnce(() => router.push('/sudoku/levels'))}
               style={[styles.chip, { backgroundColor: theme.surface }]}
             >
               <Ionicons name="star" size={16} color={theme.star} />
@@ -60,7 +61,7 @@ export function SudokuHomeScreen() {
             accessibilityLabel={t('settings')}
             size={40}
             soft
-            onPress={() => router.push('/settings')}
+            onPress={() => openOnce(() => router.push('/settings'))}
           />
         </View>
 
@@ -83,14 +84,14 @@ export function SudokuHomeScreen() {
             captionPosition="beside"
             icon="play"
             size="lg"
-            onPress={() => router.push(`/sudoku/${Math.min(unlocked, SUDOKU_LEVEL_COUNT)}`)}
+            onPress={() => openOnce(() => router.push(`/sudoku/${Math.min(unlocked, SUDOKU_LEVEL_COUNT)}`))}
           />
           <GameButton
             label={t('dailyChallenge')}
             caption={doneToday ? t('dailyDone') : t('dailyFresh')}
             icon="calendar"
             variant="secondary"
-            onPress={() => router.push('/sudoku/daily')}
+            onPress={() => openOnce(() => router.push('/sudoku/daily'))}
           />
         </Animated.View>
       </View>

@@ -14,6 +14,7 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Screen } from '@/components/ui/Screen';
 import { StarRow } from '@/components/ui/StarRow';
 import { toDateKey, TOTAL_LEVELS } from '@/game/levels';
+import { openOnce } from '@/navigation/openOnce';
 import { useTheme } from '@/hooks/useTheme';
 import { useI18n } from '@/i18n';
 import { completedCount, totalStars } from '@/store/progressModel';
@@ -48,7 +49,7 @@ export function HomeScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('levels')}
-              onPress={() => router.push('/levels')}
+              onPress={() => openOnce(() => router.push('/levels'))}
               style={[styles.chip, { backgroundColor: theme.surface }]}
             >
               <Ionicons name="star" size={16} color={theme.star} />
@@ -67,7 +68,7 @@ export function HomeScreen() {
             accessibilityLabel={t('settings')}
             size={40}
             soft
-            onPress={() => router.push('/settings')}
+            onPress={() => openOnce(() => router.push('/settings'))}
           />
         </View>
 
@@ -100,7 +101,7 @@ export function HomeScreen() {
             captionPosition="beside"
             icon="play"
             size="lg"
-            onPress={() => router.push(`/play/${playLevel}`)}
+            onPress={() => openOnce(() => router.push(`/play/${playLevel}`))}
           />
 
           <GameButton
@@ -108,7 +109,7 @@ export function HomeScreen() {
             caption={todaysDaily ? t('dailyDone') : t('dailyFresh')}
             icon="calendar"
             variant="secondary"
-            onPress={() => router.push('/daily')}
+            onPress={() => openOnce(() => router.push('/daily'))}
             trailing={todaysDaily ? <StarRow count={todaysDaily.stars} size={14} /> : null}
           />
         </Animated.View>

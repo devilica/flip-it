@@ -9,6 +9,7 @@ import { StarRow } from '@/components/ui/StarRow';
 import { UNLOCK_ALL_LEVELS } from '@/config/dev';
 import { useTheme } from '@/hooks/useTheme';
 import { useI18n } from '@/i18n';
+import { openOnce } from '@/navigation/openOnce';
 import { feedback } from '@/services/feedback';
 import { SUDOKU_LEVEL_COUNT } from '@/sudoku/levels';
 import { useSudokuStore } from '@/store/sudokuStore';
@@ -39,7 +40,7 @@ export function SudokuLevelSelectScreen() {
               disabled={!open}
               onPress={() => {
                 feedback('button', 'selection');
-                router.push(`/sudoku/${level}`);
+                openOnce(() => router.push(`/sudoku/${level}`));
               }}
               style={[
                 styles.cell,

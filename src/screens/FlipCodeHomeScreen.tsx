@@ -14,6 +14,7 @@ import { CODE_MASCOTS } from '@/flip-code/mascots';
 import { PLAY_ATTEMPTS } from '@/flip-code/generate';
 import { useTheme } from '@/hooks/useTheme';
 import { useI18n } from '@/i18n';
+import { openOnce } from '@/navigation/openOnce';
 import { rewardedAds } from '@/services/ads';
 import { useFlipCodeStore } from '@/store/flipCodeStore';
 import { radius, spacing } from '@/theme';
@@ -74,7 +75,7 @@ export function FlipCodeHomeScreen() {
             accessibilityLabel={t('settings')}
             size={40}
             soft
-            onPress={() => router.push('/settings')}
+            onPress={() => openOnce(() => router.push('/settings'))}
           />
         </View>
 
@@ -116,7 +117,7 @@ export function FlipCodeHomeScreen() {
             caption={t('attempts', { n: PLAY_ATTEMPTS })}
             icon="play"
             size="lg"
-            onPress={() => router.push('/flip-code/play')}
+            onPress={() => openOnce(() => router.push('/flip-code/play'))}
           />
           {offerStreak ? (
             <View style={styles.streakOffer}>
@@ -143,7 +144,7 @@ export function FlipCodeHomeScreen() {
             caption={doneToday ? t('dailyDone') : t('dailyFreshCode')}
             icon="calendar"
             variant="secondary"
-            onPress={() => router.push('/flip-code/daily')}
+            onPress={() => openOnce(() => router.push('/flip-code/daily'))}
           />
         </Animated.View>
       </View>

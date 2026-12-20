@@ -2,6 +2,11 @@ import Constants, { ExecutionEnvironment } from 'expo-constants';
 import type { InterstitialAd, RewardedAd } from 'react-native-google-mobile-ads';
 
 import { storage } from '@/services/storage';
+import { levelShowsInterstitial, type LevelAdGame } from '@/services/levelAdSchedule';
+
+export { levelShowsInterstitial, type LevelAdGame };
+
+const INTERSTITIAL_EVERY = 5;
 
 /** Expo Go has no Google Mobile Ads native module. The dev build and release app do. */
 export const isExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
@@ -33,11 +38,9 @@ const LIVE_REWARDED_UNIT_ID = 'ca-app-pub-5452343649745884/3854200587';
 /** Debug builds use Google's test unit so development views are not counted as real traffic. */
 const rewardedUnitId = ads ? (__DEV__ ? ads.TestIds.REWARDED : LIVE_REWARDED_UNIT_ID) : '';
 
-/** Live interstitial unit. Release builds request this unit after every fifth level. */
+/** Live interstitial unit. Release builds request this unit on the regular-level schedule. */
 const LIVE_INTERSTITIAL_UNIT_ID = 'ca-app-pub-5452343649745884/1770962723';
 const interstitialUnitId = ads ? (__DEV__ ? ads.TestIds.INTERSTITIAL : LIVE_INTERSTITIAL_UNIT_ID) : '';
-
-const INTERSTITIAL_EVERY = 5;
 
 class LevelInterstitial {
   private ad: InterstitialAd | null = null;
@@ -218,12 +221,12 @@ export function prepareRewardedAds(): Promise<void> {
 }
 
 /**
- * Shows an interstitial after levels 5, 10, 15, and so on.
+ * Shows an interstitial on the regular-level schedule for that game.
  * Other levels, and a missing ad, resolve without showing anything.
  */
-export async function showLevelInterstitial(levelNumber: number): Promise<void> {
+export async function showLevelInterstitial(game: LevelAdGame, levelNumber: number): Promise<void> {
   if (!ads) return;
-  if (!Number.isInteger(levelNumber) || levelNumber <= 0 || levelNumber % INTERSTITIAL_EVERY !== 0) return;
+  if (!levelShowsInterstitial(game, levelNumber)) return;
   try {
     await rewardedAds.prepare();
   } catch {
